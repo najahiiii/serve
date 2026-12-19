@@ -241,7 +241,7 @@ dependencies = [
 
 [[package]]
 name = "build-utils"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "time",
 ]
@@ -1939,7 +1939,7 @@ dependencies = [
 
 [[package]]
 name = "serve"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "axum",
  "build-utils",
@@ -1968,7 +1968,7 @@ dependencies = [
 
 [[package]]
 name = "serve-cli"
-version = "2.4.0"
+version = "2.5.0"
 dependencies = [
  "anyhow",
  "build-utils",
