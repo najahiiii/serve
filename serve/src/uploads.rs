@@ -4,7 +4,6 @@ use axum::body::Body;
 use axum::extract::{Multipart, Query, State, multipart::MultipartError};
 use axum::http::{HeaderMap, StatusCode};
 use axum::response::Response;
-use chrono::{Local, Utc};
 use futures_util::StreamExt;
 use mime_guess::MimeGuess;
 use pathdiff::diff_paths;
@@ -177,7 +176,7 @@ pub(crate) async fn handle_upload(
         let base_url = build_base_url(&headers);
         let (download_url, list_url) = upload_links(&base_url, &entry_id, &resolved_dir_id);
 
-        let created_date = format_modified_time(Utc::now().with_timezone(&Local));
+        let created_date = format_modified_time(time::OffsetDateTime::now_utc());
         saved_file = Some(UploadResponse {
             name: safe_name,
             size_bytes: total_bytes,
@@ -385,7 +384,7 @@ pub(crate) async fn handle_upload_stream(
     let base_url = build_base_url(&headers);
     let (download_url, list_url) = upload_links(&base_url, &entry_id, &resolved_dir_id);
 
-    let created_date = format_modified_time(Utc::now().with_timezone(&Local));
+    let created_date = format_modified_time(time::OffsetDateTime::now_utc());
     let saved = UploadResponse {
         name: safe_name,
         size_bytes: total_bytes,

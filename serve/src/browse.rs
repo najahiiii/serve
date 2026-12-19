@@ -3,7 +3,6 @@ use axum::body::Body;
 use axum::extract::{Query, State};
 use axum::http::{HeaderMap, HeaderValue, StatusCode, header};
 use axum::response::Response;
-use chrono::{Datelike, Local, TimeZone};
 use html_escape::encode_text;
 use mime_guess::MimeGuess;
 use serde::{Deserialize, Serialize};
@@ -19,8 +18,8 @@ use crate::http_utils::{auth_token, build_base_url, client_ip, client_user_agent
 use crate::map_io_error;
 use crate::template;
 use crate::utils::{
-    format_modified_time, format_size, is_blacklisted, parent_relative_path, relative_path_string,
-    resolve_within_root, unix_timestamp,
+    format_modified_time, format_size, is_blacklisted, local_time, parent_relative_path,
+    relative_path_string, resolve_within_root, unix_timestamp,
 };
 use crate::{AppError, AppState, NOT_FOUND_MESSAGE, POWERED_BY, STREAM_BUFFER_BYTES};
 
@@ -460,8 +459,7 @@ async fn render_directory(
             format_size(size_bytes)
         };
         let modified_epoch = unix_timestamp(modified);
-        let modified_local: chrono::DateTime<Local> = modified.into();
-        let modified_display = format_modified_time(modified_local);
+        let modified_display = format_modified_time(modified.into());
         let mime_type = if is_dir {
             "inode/directory".to_string()
         } else {
@@ -652,7 +650,7 @@ async fn render_directory(
 
     let host = host_header(headers);
     let directory_label = directory_label(requested_path, &host);
-    let current_year = Local::now().year();
+    let current_year = local_time(time::OffsetDateTime::now_utc()).year();
     let total_files = entries.len();
     let total_bytes: u64 = entries.iter().map(|entry| entry.size_bytes).sum();
     let disk_usage = format_size(total_bytes);
@@ -977,10 +975,9 @@ fn format_timestamp(timestamp: i64) -> String {
     if timestamp <= 0 {
         return "-".to_string();
     }
-    match Local.timestamp_opt(timestamp, 0).single() {
-        Some(dt) => dt.format("%Y-%m-%d %H:%M:%S").to_string(),
-        None => "-".to_string(),
-    }
+    time::OffsetDateTime::from_unix_timestamp(timestamp)
+        .map(format_modified_time)
+        .unwrap_or_else(|_| "-".to_string())
 }
 
 fn should_render_preview(headers: &HeaderMap) -> bool {

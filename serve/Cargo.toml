@@ -5,7 +5,7 @@ edition.workspace = true
 
 [dependencies]
 axum = { version = "0.7", features = ["macros", "multipart"] }
-chrono = { version = "0.4", default-features = false, features = ["clock"] }
+time = { version = "0.3.55", features = ["formatting", "large-dates", "local-offset", "macros"] }
 clap = { version = "4.5.50", features = ["derive"] }
 mime_guess = "2"
 pathdiff = "0.2"
@@ -22,8 +22,7 @@ tracing-subscriber = { version = "0.3", features = ["fmt", "env-filter"] }
 html-escape = "0.2"
 futures-util = { version = "0.3", default-features = false, features = ["alloc"] }
 http-body-util = { version = "0.1", default-features = false }
-tokio-rusqlite = "0.5"
-rusqlite = { version = "0.30", features = ["bundled"] }
+tokio-rusqlite = { version = "0.11", features = ["bundled"] }
 walkdir = "2"
 ulid = "1"
 rand = "0.8"

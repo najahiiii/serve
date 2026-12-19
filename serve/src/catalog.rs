@@ -1,5 +1,4 @@
 use crate::utils::{parent_relative_path, relative_path_string};
-use rusqlite::{OptionalExtension, params};
 use std::collections::{HashMap, HashSet};
 use std::fmt;
 use std::fs;
@@ -9,7 +8,10 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc;
 use tokio::task::JoinError;
 use tokio::time;
-use tokio_rusqlite::Connection;
+use tokio_rusqlite::{
+    Connection,
+    rusqlite::{self, OptionalExtension, params},
+};
 use ulid::Ulid;
 use walkdir::WalkDir;
 
@@ -100,8 +102,7 @@ impl Catalog {
                 CREATE INDEX IF NOT EXISTS idx_entries_parent ON entries(parent_id);
                 CREATE INDEX IF NOT EXISTS idx_entries_path ON entries(path);
                 ",
-            )?;
-            Ok(())
+            )
         })
         .await?;
 

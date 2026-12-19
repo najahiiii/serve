@@ -1,9 +1,9 @@
-use chrono::{DateTime, Local};
 use pathdiff::diff_paths;
 use std::collections::HashSet;
 use std::ffi::OsStr;
 use std::path::{Component, Path, PathBuf};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use time::{OffsetDateTime, UtcOffset, macros::format_description};
 
 pub fn format_size(size_bytes: u64) -> String {
     if size_bytes == 0 {
@@ -54,8 +54,20 @@ pub fn secure_filename(name: &str) -> Option<String> {
     }
 }
 
-pub fn format_modified_time(time: DateTime<Local>) -> String {
-    time.format("%Y-%m-%d %H:%M:%S").to_string()
+pub fn local_time(time: OffsetDateTime) -> OffsetDateTime {
+    UtcOffset::local_offset_at(time)
+        .ok()
+        .and_then(|offset| time.checked_to_offset(offset))
+        .unwrap_or(time)
+}
+
+pub fn format_modified_time(time: OffsetDateTime) -> String {
+    local_time(time)
+        .format(&format_description!(
+            version = 3,
+            "[year]-[month]-[day] [hour]:[minute]:[second]"
+        ))
+        .unwrap_or_else(|_| "-".to_string())
 }
 
 pub fn resolve_within_root(root: &Path, requested_path: &str) -> Option<PathBuf> {

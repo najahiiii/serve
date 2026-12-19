@@ -3,7 +3,7 @@ use crate::http::{build_client, build_endpoint_url, parse_json};
 use anyhow::{Context, Result};
 use reqwest::header::ACCEPT;
 use serde::Deserialize;
-use tabled::{Table, Tabled, settings::Style};
+use tabled::{builder::Builder, settings::Style};
 
 #[derive(Debug, Deserialize)]
 pub struct ListResponse {
@@ -33,24 +33,6 @@ pub struct ListEntry {
     pub _list_url: Option<String>,
     #[serde(default)]
     pub _download_url: Option<String>,
-}
-
-#[derive(Tabled)]
-struct TableEntry {
-    #[tabled(rename = "#")]
-    index: usize,
-    #[tabled(rename = "ID")]
-    id: String,
-    #[tabled(rename = "Path")]
-    path: String,
-    #[tabled(rename = "Size")]
-    size: String,
-    #[tabled(rename = "MIME")]
-    mime: String,
-    #[tabled(rename = "Type")]
-    kind: String,
-    #[tabled(rename = "Modified")]
-    modified: String,
 }
 
 pub fn list(host: &str, id: &str) -> Result<()> {
@@ -85,30 +67,25 @@ pub fn list(host: &str, id: &str) -> Result<()> {
         return Ok(());
     }
 
-    let rows: Vec<TableEntry> = payload
-        .entries
-        .into_iter()
-        .enumerate()
-        .map(|(idx, entry)| TableEntry {
-            index: idx + 1,
-            id: entry.id.clone().unwrap_or_else(|| "-".to_string()),
-            path: entry
+    let mut rows = Builder::default();
+    rows.push_record(["#", "ID", "Path", "Size", "MIME", "Type", "Modified"]);
+    for (index, entry) in payload.entries.into_iter().enumerate() {
+        let kind = if entry.is_dir { "dir" } else { "file" };
+        rows.push_record([
+            (index + 1).to_string(),
+            entry.id.unwrap_or_else(|| "-".to_string()),
+            entry
                 .path
-                .clone()
-                .filter(|p| !p.is_empty())
-                .unwrap_or_else(|| entry.name.clone()),
-            size: entry.size,
-            mime: entry.mime_type,
-            modified: entry.modified,
-            kind: if entry.is_dir {
-                "dir".into()
-            } else {
-                "file".into()
-            },
-        })
-        .collect();
+                .filter(|path| !path.is_empty())
+                .unwrap_or(entry.name),
+            entry.size,
+            entry.mime_type,
+            kind.to_string(),
+            entry.modified,
+        ]);
+    }
 
-    let mut table = Table::new(rows);
+    let mut table = rows.build();
     table.with(Style::rounded());
     println!("{}", table);
 
